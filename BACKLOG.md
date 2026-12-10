@@ -22,7 +22,9 @@ Plan: `.agents/plans/phase-1-agency-foundation-client-intake.md`
 Plan: `.agents/plans/phase-2-dispute-intelligence-agent.md`
 - ✅ Schema: `creditReports`, `tradelines`, `disputeItems`, `disputeLetters` exist.
 - ✅ CRUD routes: `/api/clients/[id]/disputes/*` (list, detail, letters).
-- ⬜ **The actual AI agent is missing.** Plan calls for `src/lib/ai/client.ts`,
+- 🟡 `src/lib/ai/` — library done (client, analysis + letter prompts, validator,
+  dispute agent, unit tests); API route and UI wiring (incl. reasoning panel) pending.
+- ⬜ (historical, superseded by the line above) **The actual AI agent is missing.** Plan calls for `src/lib/ai/client.ts`,
   `src/lib/ai/dispute-agent.ts`, prompt templates — none of this exists yet
   (`src/lib/ai/` doesn't exist in the repo). Right now disputes/letters are just
   CRUD records with no Claude-powered analysis, ranking, or letter generation.
