@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClientStatusBadge } from "@/components/clients/client-status-badge";
 import { DisputeSummaryPanel } from "@/components/dashboard/dispute-summary-panel";
+import { PortalSummaryPanel } from "@/components/dashboard/portal-summary-panel";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -91,6 +92,8 @@ export default async function DashboardPage() {
 				dueSoonCount={dueSoonDisputes.length}
 				workQueue={workQueue}
 			/>
+
+			<PortalSummaryPanel />
 
 			<Card>
 				<CardHeader className="flex flex-row items-center justify-between">

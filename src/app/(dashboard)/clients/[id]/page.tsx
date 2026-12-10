@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ClientStatusBadge } from "@/components/clients/client-status-badge";
 import { ContractPreview } from "@/components/clients/contract-preview";
 import { ClientDisputeWorkspace } from "@/components/clients/dispute-workspace";
+import { PortalManagementPanel } from "@/components/clients/portal-management-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAuth } from "@/lib/auth/server";
@@ -152,6 +153,8 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
 					createdAt: letter.generatedAt.toISOString(),
 				}))}
 			/>
+
+			<PortalManagementPanel clientName={`${client.firstName} ${client.lastName}`} />
 		</div>
 	);
 }
