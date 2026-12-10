@@ -8,7 +8,7 @@ Pay special attention to naming of existing utils, types, and models. Import fro
 
 ## Feature Description
 
-Build the entire foundation of the Link-in-Bio Page Builder from scratch: project scaffolding, database schema, authentication, the profile editor with link management (add/remove/reorder via drag-and-drop), headers, dividers, a live preview panel using the "Minimal" theme, responsive layout (side-by-side on desktop, toggle on mobile), and an explicit save button with toast feedback. This phase establishes the full data model, auth system, and core editing experience that all subsequent phases build upon.
+Build the entire foundation of the Page Builder from scratch: project scaffolding, database schema, authentication, the profile editor with link management (add/remove/reorder via drag-and-drop), headers, dividers, a live preview panel using the "Minimal" theme, responsive layout (side-by-side on desktop, toggle on mobile), and an explicit save button with toast feedback. This phase establishes the full data model, auth system, and core editing experience that all subsequent phases build upon.
 
 ## User Stories
 
@@ -325,7 +325,7 @@ IMPORTANT: Execute every task in order, top to bottom. Each task is atomic and i
 Scaffold the project from scratch.
 
 ```bash
-cd /c/Users/colem/OpenSource/link-in-bio-page-builder
+cd /c/Users/colem/OpenSource/credit-repair
 npx create-next-app@latest . --typescript --tailwind --biome --app --src-dir --import-alias "@/*" --yes
 ```
 
@@ -557,7 +557,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 ### Task 8: CREATE Git Repository
 
 ```bash
-cd /c/Users/colem/OpenSource/link-in-bio-page-builder
+cd /c/Users/colem/OpenSource/credit-repair
 git init
 git add -A
 git commit -m "chore: scaffold Next.js 15 project with Tailwind v4, shadcn/ui, Biome, Vitest"
@@ -1697,7 +1697,7 @@ echo "=== Drag-and-Drop Reorder: PASSED ==="
 set -e
 
 echo "========================================"
-echo "  Link-in-Bio E2E Test Suite"
+echo "  E2E Test Suite"
 echo "========================================"
 echo ""
 
