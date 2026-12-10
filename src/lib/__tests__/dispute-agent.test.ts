@@ -8,7 +8,13 @@ import {
 } from "@/lib/ai/dispute-agent";
 import { FCRA_BASES, FCRA_BASIS_KEYS } from "@/lib/ai/fcra";
 import { ANALYSIS_SYSTEM_PROMPT, buildAnalysisPrompt } from "@/lib/ai/prompts/analysis";
-import { LETTER_SYSTEM_PROMPT, PROHIBITED_PHRASES } from "@/lib/ai/prompts/letter";
+import {
+	ACCOUNT_NUMBER_PLACEHOLDER,
+	buildLetterPrompt,
+	fillAccountNumberPlaceholder,
+	LETTER_SYSTEM_PROMPT,
+	PROHIBITED_PHRASES,
+} from "@/lib/ai/prompts/letter";
 import type { Agency, Client, CreditReport, DisputeItem, Tradeline } from "@/types";
 
 const TL_ID = "11111111-1111-4111-8111-111111111111";
@@ -243,5 +249,46 @@ describe("config and prompts", () => {
 		}
 		expect(LETTER_SYSTEM_PROMPT).toContain("<letter>");
 		expect(LETTER_SYSTEM_PROMPT).toContain("<rationale>");
+	});
+});
+
+describe("letter prompt PII", () => {
+	const FULL = "4111222233331234";
+	const withPlaceholder = `Pursuant to 15 U.S.C. §1681i, please reinvestigate account ${ACCOUNT_NUMBER_PLACEHOLDER} at Acme Bank reporting a balance of $1,500.00, which we dispute as inaccurate.`;
+
+	it("never puts the full account number in the prompt", () => {
+		const { system, user } = buildLetterPrompt(letterInput);
+		expect(user).not.toContain(FULL);
+		expect(system).not.toContain(FULL);
+		const all = JSON.stringify({ system, user });
+		for (let i = 0; i + 5 <= FULL.length; i++) {
+			expect(all).not.toContain(FULL.slice(i, i + 5));
+		}
+		expect(user).toContain("****1234");
+		expect(user).toContain("{{ACCOUNT_NUMBER}}");
+	});
+
+	it("fills the placeholder after generation without sending the number to the model", async () => {
+		const c = fake([wrap(withPlaceholder)]);
+		const r = await generateDisputeLetterWithAi(letterInput, { client: c });
+		expect(r.status).toBe("draft");
+		expect(r.letterText).toContain(FULL);
+		expect(r.letterText).not.toContain(ACCOUNT_NUMBER_PLACEHOLDER);
+		expect(JSON.stringify(c.complete.mock.calls)).not.toContain(FULL);
+	});
+
+	it("does not leak the number on the retry path", async () => {
+		const c = fake([wrap(`${withPlaceholder} Guaranteed results.`), wrap(withPlaceholder)]);
+		const r = await generateDisputeLetterWithAi(letterInput, { client: c });
+		expect(c.complete).toHaveBeenCalledTimes(2);
+		expect(JSON.stringify(c.complete.mock.calls[1])).not.toContain(FULL);
+		expect(r.letterText).toContain(FULL);
+	});
+
+	it("fillAccountNumberPlaceholder handles multiple and empty values", () => {
+		const t = `a ${ACCOUNT_NUMBER_PLACEHOLDER} b ${ACCOUNT_NUMBER_PLACEHOLDER}`;
+		expect(fillAccountNumberPlaceholder(t, " 123 ")).toBe("a 123 b 123");
+		expect(fillAccountNumberPlaceholder(t, "")).toBe("a  b ");
+		expect(fillAccountNumberPlaceholder("none", "123")).toBe("none");
 	});
 });

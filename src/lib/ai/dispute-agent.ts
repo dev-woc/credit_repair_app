@@ -11,7 +11,12 @@ import {
 } from "./dispute-letter-validator";
 import { FCRA_BASIS_KEYS, type FcraBasis, fcraBasisSchema } from "./fcra";
 import { type AnalysisInput, buildAnalysisPrompt } from "./prompts/analysis";
-import { buildLetterPrompt, buildRetryMessage, type LetterPromptInput } from "./prompts/letter";
+import {
+	buildLetterPrompt,
+	buildRetryMessage,
+	fillAccountNumberPlaceholder,
+	type LetterPromptInput,
+} from "./prompts/letter";
 
 export type { AnalysisInput } from "./prompts/analysis";
 export type { LetterPromptInput } from "./prompts/letter";
@@ -161,20 +166,22 @@ export async function generateDisputeLetterWithAi(
 				matchedText: res.text.trim().slice(0, 200) || "(empty response)",
 			};
 			attempt = {
-				letterText: res.text.trim(),
+				letterText: fillAccountNumberPlaceholder(res.text.trim(), input.tradeline.accountNumber),
 				rationale: "",
 				validation: { verdict: "reject", violations: [violation] },
 			};
 		} else {
+			// Validate the raw model text (placeholder intact); fill the real number afterwards.
+			const validation = validateDisputeLetter(sections.letter, {
+				tradeline: input.tradeline,
+				fcraBasis: input.analysis.fcraBasis,
+				allowedCitations,
+				recentLetters,
+			});
 			attempt = {
-				letterText: sections.letter,
+				letterText: fillAccountNumberPlaceholder(sections.letter, input.tradeline.accountNumber),
 				rationale: sections.rationale,
-				validation: validateDisputeLetter(sections.letter, {
-					tradeline: input.tradeline,
-					fcraBasis: input.analysis.fcraBasis,
-					allowedCitations,
-					recentLetters,
-				}),
+				validation,
 			};
 		}
 		attempts.push(attempt);

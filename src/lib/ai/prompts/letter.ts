@@ -48,6 +48,13 @@ export const PROHIBITED_PHRASES = [
 	"you should sue",
 ] as const;
 
+export const ACCOUNT_NUMBER_PLACEHOLDER = "{{ACCOUNT_NUMBER}}";
+
+/** Replaces every placeholder occurrence with the real (trimmed) account number. */
+export function fillAccountNumberPlaceholder(text: string, accountNumber: string): string {
+	return text.split(ACCOUNT_NUMBER_PLACEHOLDER).join((accountNumber ?? "").trim());
+}
+
 const allowListText = FCRA_BASIS_KEYS.map((key) => {
 	const b = FCRA_BASES[key];
 	return `- ${b.section} / ${b.usc}`;
@@ -60,6 +67,7 @@ REQUIRED
 - Only cite statutes from this allow-list; cite no other section number or U.S.C. section:
 ${allowListText}
 - Use ONLY account numbers, dollar amounts and dates present in the supplied tradeline data. Do not invent any. Do not include today's date or any other date, year, or dollar figure that is not in the tradeline data.
+- Where the letter must state the full account number, write exactly \`${ACCOUNT_NUMBER_PLACEHOLDER}\` (it is filled in server-side). Otherwise refer to the account by the masked number / last 4 digits. Never write any other account digits. If \`accountNumberPlaceholder\` is null, do not use the placeholder.
 - Match the tone to the stage given (initial / follow_up / escalation).
 - Make the wording distinctive for this client and item using the uniqueness seed and details supplied. Do not reuse phrasing from the prior letters shown.
 
@@ -99,8 +107,8 @@ export function buildLetterPrompt(input: LetterPromptInput): { system: string; u
 		evidenceSummary: disputeItem.evidenceSummary ?? "",
 		tradeline: {
 			creditorName: tradeline.creditorName,
-			accountNumber: tradeline.accountNumber,
 			accountNumberMasked: maskAccountNumber(tradeline.accountNumber),
+			accountNumberPlaceholder: tradeline.accountNumber?.trim() ? ACCOUNT_NUMBER_PLACEHOLDER : null,
 			accountType: tradeline.accountType,
 			accountStatus: tradeline.accountStatus,
 			balance: tradeline.balance,
@@ -126,5 +134,5 @@ export function buildRetryMessage(violations: ValidationViolation[]): string {
 	const lines = violations
 		.filter((v) => v.severity === "reject")
 		.map((v) => `- ${v.rule}: "${v.matchedText}"`);
-	return `Your previous draft was rejected by the compliance validator for these violations:\n${lines.join("\n")}\n\nRegenerate the letter without any of this language. Keep the required citation, use only tradeline-sourced numbers and dates, and return the same two sections: <letter>…</letter> and <rationale>…</rationale>.`;
+	return `Your previous draft was rejected by the compliance validator for these violations:\n${lines.join("\n")}\n\nRegenerate the letter without any of this language. Keep the required citation, use only tradeline-sourced numbers and dates, write the full account number only as ${ACCOUNT_NUMBER_PLACEHOLDER} (never any other account digits), and return the same two sections: <letter>…</letter> and <rationale>…</rationale>.`;
 }
