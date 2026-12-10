@@ -46,6 +46,13 @@ A full-stack page builder where users can create a personalized page with links,
 
    Fill in your Neon database URL, auth base URL, and cookie secret.
 
+   For the dispute AI agent (`src/lib/ai/`), also set:
+
+   ```bash
+   ANTHROPIC_API_KEY=
+   ANTHROPIC_MODEL=claude-sonnet-5-5   # optional; this is the default
+   ```
+
 3. **Push the database schema:**
 
    ```bash
