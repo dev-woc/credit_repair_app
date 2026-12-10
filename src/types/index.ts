@@ -3,10 +3,13 @@ import type {
 	agencies,
 	clientContracts,
 	clientDocuments,
+	clientPortalUsers,
 	clients,
+	clientTasks,
 	creditReports,
 	disputeItems,
 	disputeLetters,
+	portalInvites,
 	teamMembers,
 	tradelines,
 } from "@/lib/db/schema";
@@ -15,6 +18,9 @@ export type Agency = InferSelectModel<typeof agencies>;
 export type TeamMember = InferSelectModel<typeof teamMembers>;
 export type Client = InferSelectModel<typeof clients>;
 export type ClientContract = InferSelectModel<typeof clientContracts>;
+export type ClientPortalUser = InferSelectModel<typeof clientPortalUsers>;
+export type PortalInvite = InferSelectModel<typeof portalInvites>;
+export type ClientTask = InferSelectModel<typeof clientTasks>;
 export type CreditReport = InferSelectModel<typeof creditReports>;
 export type Tradeline = InferSelectModel<typeof tradelines>;
 export type DisputeItem = InferSelectModel<typeof disputeItems>;
@@ -36,6 +42,14 @@ export interface ClientDisputeBundle {
 	tradelines: Tradeline[];
 	disputeItems: DisputeItem[];
 	disputeLetters: DisputeLetter[];
+	clientDocuments: ClientDocument[];
+}
+
+export interface ClientPortalBundle {
+	client: Client;
+	clientPortalUser: ClientPortalUser | null;
+	portalInvites: PortalInvite[];
+	clientTasks: ClientTask[];
 	clientDocuments: ClientDocument[];
 }
 

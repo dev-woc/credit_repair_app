@@ -39,11 +39,36 @@ export const CLIENT_DOCUMENT_TYPES = [
 	"letter",
 	"other",
 ] as const;
+export const PORTAL_USER_STATUSES = ["pending", "active", "revoked"] as const;
+export const PORTAL_INVITE_STATUSES = ["pending", "accepted", "expired", "revoked"] as const;
+export const CLIENT_TASK_STATUSES = [
+	"open",
+	"submitted",
+	"in_review",
+	"approved",
+	"rejected",
+	"completed",
+	"expired",
+] as const;
+export const CLIENT_TASK_PRIORITIES = ["low", "medium", "high"] as const;
+export const DOCUMENT_SUBMISSION_STATUSES = ["draft", "submitted", "received"] as const;
+export const DOCUMENT_REVIEW_STATUSES = [
+	"pending",
+	"approved",
+	"rejected",
+	"needs_revision",
+] as const;
 
 export type Bureau = (typeof BUREAUS)[number];
 export type DisputeStatus = (typeof DISPUTE_STATUSES)[number];
 export type DisputeLetterType = (typeof DISPUTE_LETTER_TYPES)[number];
 export type ClientDocumentType = (typeof CLIENT_DOCUMENT_TYPES)[number];
+export type PortalUserStatus = (typeof PORTAL_USER_STATUSES)[number];
+export type PortalInviteStatus = (typeof PORTAL_INVITE_STATUSES)[number];
+export type ClientTaskStatus = (typeof CLIENT_TASK_STATUSES)[number];
+export type ClientTaskPriority = (typeof CLIENT_TASK_PRIORITIES)[number];
+export type DocumentSubmissionStatus = (typeof DOCUMENT_SUBMISSION_STATUSES)[number];
+export type DocumentReviewStatus = (typeof DOCUMENT_REVIEW_STATUSES)[number];
 
 export const agencySlugSchema = z
 	.string()
@@ -93,6 +118,12 @@ export const bureauSchema = z.enum(BUREAUS);
 export const disputeStatusSchema = z.enum(DISPUTE_STATUSES);
 export const disputeLetterTypeSchema = z.enum(DISPUTE_LETTER_TYPES);
 export const clientDocumentTypeSchema = z.enum(CLIENT_DOCUMENT_TYPES);
+export const portalUserStatusSchema = z.enum(PORTAL_USER_STATUSES);
+export const portalInviteStatusSchema = z.enum(PORTAL_INVITE_STATUSES);
+export const clientTaskStatusSchema = z.enum(CLIENT_TASK_STATUSES);
+export const clientTaskPrioritySchema = z.enum(CLIENT_TASK_PRIORITIES);
+export const documentSubmissionStatusSchema = z.enum(DOCUMENT_SUBMISSION_STATUSES);
+export const documentReviewStatusSchema = z.enum(DOCUMENT_REVIEW_STATUSES);
 
 export const creditReportCreateSchema = z.object({
 	bureau: bureauSchema,
@@ -154,6 +185,7 @@ export const disputeLetterCreateSchema = z.object({
 export const clientDocumentCreateSchema = z.object({
 	disputeItemId: z.string().uuid().optional(),
 	creditReportId: z.string().uuid().optional(),
+	clientTaskId: z.string().uuid().optional(),
 	documentType: clientDocumentTypeSchema.optional(),
 	fileName: z.string().min(1).max(255),
 	fileUrl: z.string().min(1),
@@ -163,4 +195,44 @@ export const clientDocumentCreateSchema = z.object({
 
 export const creditReportReadSchema = z.object({
 	clientId: z.string().uuid(),
+});
+
+export const portalInviteCreateSchema = z.object({
+	email: z.string().email(),
+	displayName: z.string().max(150).optional().or(z.literal("")),
+	expiresInDays: z.coerce.number().int().min(1).max(90).optional(),
+});
+
+export const clientTaskCreateSchema = z.object({
+	title: z.string().min(1).max(150),
+	description: z.string().max(2000).optional().or(z.literal("")),
+	status: clientTaskStatusSchema.optional(),
+	priority: clientTaskPrioritySchema.optional(),
+	clientPortalUserId: z.string().uuid().optional(),
+	dueDate: z.coerce.date().optional(),
+});
+
+export const clientTaskUpdateSchema = clientTaskCreateSchema
+	.partial()
+	.refine((value) => Object.values(value).some((field) => field !== undefined), {
+		message: "At least one field is required",
+	});
+
+export const documentReviewUpdateSchema = z.object({
+	reviewStatus: documentReviewStatusSchema,
+	reviewNotes: z.string().max(5000).optional().or(z.literal("")),
+	reviewedByUserId: z.string().max(100).optional().or(z.literal("")),
+});
+
+export const portalDocumentCreateSchema = z.object({
+	fileName: z.string().min(1).max(255),
+	fileUrl: z.string().min(1),
+	mimeType: z.string().max(100).optional().or(z.literal("")),
+	documentType: clientDocumentTypeSchema.optional(),
+	clientTaskId: z.string().uuid().optional(),
+	notes: z.string().max(5000).optional().or(z.literal("")),
+});
+
+export const portalTaskUpdateSchema = z.object({
+	status: z.enum(["submitted", "completed"]),
 });

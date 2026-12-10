@@ -1,18 +1,18 @@
-# Product Requirements Document: Link-in-Bio Page Builder
+# Product Requirements Document: Page Builder
 
 ## 1. Executive Summary
 
-Link-in-Bio Page Builder is a self-hosted, multi-user Linktree alternative that enables users to create a personal landing page with their name, bio, avatar, and a curated list of links. Users select from layout-varying visual themes, receive a shareable public URL based on their chosen slug (e.g., `/cole`), and access a dedicated analytics dashboard tracking clicks per link over time.
+Page Builder is a self-hosted, multi-user Linktree alternative that enables users to create a personal landing page with their name, bio, avatar, and a curated list of links. Users select from layout-varying visual themes, receive a shareable public URL based on their chosen slug (e.g., `/cole`), and access a dedicated analytics dashboard tracking clicks per link over time.
 
 The application is built as a full-stack Next.js app deployed on Vercel, backed by Neon serverless Postgres with Neon Auth for authentication. The editor features a live preview with side-by-side layout on desktop and a toggle mode on mobile, with full drag-and-drop link reordering. Public pages are server-rendered for optimal SEO and social sharing.
 
-**MVP Goal:** Deliver a fully functional, production-ready link-in-bio platform across 4 sequential phases — from profile editing through theming, public URLs with SEO, and click analytics — with comprehensive E2E testing validating every user journey.
+**MVP Goal:** Deliver a fully functional, production-ready platform across 4 sequential phases — from profile editing through theming, public URLs with SEO, and click analytics — with comprehensive E2E testing validating every user journey.
 
 ---
 
 ## 2. Mission
 
-**Mission Statement:** Provide creators and professionals with a beautiful, self-hosted link-in-bio page they fully control — no vendor lock-in, no premium paywalls for basic features, and complete ownership of their data and analytics.
+**Mission Statement:** Provide creators and professionals with a beautiful, self-hosted personal page they fully control — no vendor lock-in, no premium paywalls for basic features, and complete ownership of their data and analytics.
 
 **Core Principles:**
 
@@ -170,7 +170,7 @@ The application is built as a full-stack Next.js app deployed on Vercel, backed 
 ### Directory Structure
 
 ```
-link-in-bio-page-builder/
+credit-repair/
 ├── src/
 │   ├── app/                          # Next.js App Router
 │   │   ├── (marketing)/              # Marketing/landing route group
@@ -802,5 +802,5 @@ The MVP is complete when a user can sign up, build a link page with a chosen the
 
 - [LinkStack](https://linkstack.org/) — Full-featured self-hosted Linktree alternative (PHP/Laravel)
 - [LittleLink-Server](https://github.com/techno-tim/littlelink-server) — Lightweight Node.js alternative
-- [LibreLinks](https://github.com/urdadx/librelinks) — Open-source Next.js link-in-bio tool
+- [LibreLinks](https://github.com/urdadx/librelinks) — Open-source Next.js tool
 - [OpenBento](https://github.com/syntax-syndicate/openbento-linkedin-bio-builder) — Bento-grid style bio page builder

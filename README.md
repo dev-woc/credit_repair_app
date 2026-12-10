@@ -1,6 +1,6 @@
-# Link-in-Bio Page Builder
+# Page Builder
 
-A full-stack link-in-bio page builder where users can create a personalized page with links, headers, and dividers — similar to Linktree. Built with Next.js 15, React 19, and Neon Postgres.
+A full-stack page builder where users can create a personalized page with links, headers, and dividers — similar to Linktree. Built with Next.js 15, React 19, and Neon Postgres.
 
 ## Features
 
