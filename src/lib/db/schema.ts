@@ -35,6 +35,38 @@ export const clientDocumentTypeEnum = pgEnum("client_document_type", [
 	"letter",
 	"other",
 ]);
+export const clientPortalUserStatusEnum = pgEnum("client_portal_user_status", [
+	"pending",
+	"active",
+	"revoked",
+]);
+export const portalInviteStatusEnum = pgEnum("client_portal_invite_status", [
+	"pending",
+	"accepted",
+	"expired",
+	"revoked",
+]);
+export const clientTaskStatusEnum = pgEnum("client_task_status", [
+	"open",
+	"submitted",
+	"in_review",
+	"approved",
+	"rejected",
+	"completed",
+	"expired",
+]);
+export const clientTaskPriorityEnum = pgEnum("client_task_priority", ["low", "medium", "high"]);
+export const documentSubmissionStatusEnum = pgEnum("client_document_submission_status", [
+	"draft",
+	"submitted",
+	"received",
+]);
+export const documentReviewStatusEnum = pgEnum("client_document_review_status", [
+	"pending",
+	"approved",
+	"rejected",
+	"needs_revision",
+]);
 
 export const agencies = pgTable(
 	"agencies",
@@ -118,6 +150,98 @@ export const clientContracts = pgTable(
 		index("idx_contracts_agency_id").on(table.agencyId),
 		index("idx_contracts_client_id").on(table.clientId),
 		index("idx_contracts_status").on(table.status),
+	],
+);
+
+export const clientPortalUsers = pgTable(
+	"client_portal_users",
+	{
+		id: uuid("id").defaultRandom().primaryKey(),
+		agencyId: uuid("agency_id")
+			.notNull()
+			.references(() => agencies.id, { onDelete: "cascade" }),
+		clientId: uuid("client_id")
+			.notNull()
+			.references(() => clients.id, { onDelete: "cascade" })
+			.unique(),
+		email: text("email").notNull(),
+		displayName: text("display_name").notNull().default(""),
+		status: clientPortalUserStatusEnum("status").notNull().default("pending"),
+		lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [
+		index("idx_client_portal_users_agency_id").on(table.agencyId),
+		index("idx_client_portal_users_client_id").on(table.clientId),
+		index("idx_client_portal_users_status").on(table.status),
+	],
+);
+
+export const portalInvites = pgTable(
+	"portal_invites",
+	{
+		id: uuid("id").defaultRandom().primaryKey(),
+		agencyId: uuid("agency_id")
+			.notNull()
+			.references(() => agencies.id, { onDelete: "cascade" }),
+		clientId: uuid("client_id")
+			.notNull()
+			.references(() => clients.id, { onDelete: "cascade" }),
+		clientPortalUserId: uuid("client_portal_user_id").references(() => clientPortalUsers.id, {
+			onDelete: "set null",
+		}),
+		email: text("email").notNull(),
+		tokenHash: text("token_hash").notNull().unique(),
+		status: portalInviteStatusEnum("status").notNull().default("pending"),
+		expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+		sentAt: timestamp("sent_at", { withTimezone: true }),
+		acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+		revokedAt: timestamp("revoked_at", { withTimezone: true }),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [
+		index("idx_portal_invites_agency_id").on(table.agencyId),
+		index("idx_portal_invites_client_id").on(table.clientId),
+		index("idx_portal_invites_status").on(table.status),
+		index("idx_portal_invites_expires_at").on(table.expiresAt),
+	],
+);
+
+export const clientTasks = pgTable(
+	"client_tasks",
+	{
+		id: uuid("id").defaultRandom().primaryKey(),
+		agencyId: uuid("agency_id")
+			.notNull()
+			.references(() => agencies.id, { onDelete: "cascade" }),
+		clientId: uuid("client_id")
+			.notNull()
+			.references(() => clients.id, { onDelete: "cascade" }),
+		clientPortalUserId: uuid("client_portal_user_id").references(() => clientPortalUsers.id, {
+			onDelete: "set null",
+		}),
+		title: text("title").notNull(),
+		description: text("description").notNull().default(""),
+		status: clientTaskStatusEnum("status").notNull().default("open"),
+		priority: clientTaskPriorityEnum("priority").notNull().default("medium"),
+		sortOrder: integer("sort_order").notNull().default(0),
+		dueDate: timestamp("due_date", { withTimezone: true }),
+		submittedAt: timestamp("submitted_at", { withTimezone: true }),
+		reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+		completedAt: timestamp("completed_at", { withTimezone: true }),
+		reviewNotes: text("review_notes").notNull().default(""),
+		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+	},
+	(table) => [
+		index("idx_client_tasks_agency_id").on(table.agencyId),
+		index("idx_client_tasks_client_id").on(table.clientId),
+		index("idx_client_tasks_client_portal_user_id").on(table.clientPortalUserId),
+		index("idx_client_tasks_status").on(table.status),
+		index("idx_client_tasks_priority").on(table.priority),
+		index("idx_client_tasks_due_date").on(table.dueDate),
 	],
 );
 
@@ -273,10 +397,24 @@ export const clientDocuments = pgTable(
 		creditReportId: uuid("credit_report_id").references(() => creditReports.id, {
 			onDelete: "set null",
 		}),
+		clientTaskId: uuid("client_task_id").references(() => clientTasks.id, {
+			onDelete: "set null",
+		}),
+		clientPortalUserId: uuid("client_portal_user_id").references(() => clientPortalUsers.id, {
+			onDelete: "set null",
+		}),
 		documentType: clientDocumentTypeEnum("document_type").notNull().default("other"),
 		fileName: text("file_name").notNull(),
 		fileUrl: text("file_url").notNull(),
 		mimeType: text("mime_type").notNull().default(""),
+		submissionStatus: documentSubmissionStatusEnum("submission_status")
+			.notNull()
+			.default("submitted"),
+		reviewStatus: documentReviewStatusEnum("review_status").notNull().default("pending"),
+		submittedAt: timestamp("submitted_at", { withTimezone: true }).defaultNow().notNull(),
+		reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+		reviewedByUserId: text("reviewed_by_user_id").notNull().default(""),
+		reviewNotes: text("review_notes").notNull().default(""),
 		notes: text("notes").notNull().default(""),
 		uploadedAt: timestamp("uploaded_at", { withTimezone: true }).defaultNow().notNull(),
 		createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -286,7 +424,11 @@ export const clientDocuments = pgTable(
 		index("idx_client_documents_agency_id").on(table.agencyId),
 		index("idx_client_documents_client_id").on(table.clientId),
 		index("idx_client_documents_dispute_item_id").on(table.disputeItemId),
+		index("idx_client_documents_client_task_id").on(table.clientTaskId),
+		index("idx_client_documents_client_portal_user_id").on(table.clientPortalUserId),
 		index("idx_client_documents_document_type").on(table.documentType),
+		index("idx_client_documents_submission_status").on(table.submissionStatus),
+		index("idx_client_documents_review_status").on(table.reviewStatus),
 		index("idx_client_documents_uploaded_at").on(table.uploadedAt),
 	],
 );
@@ -295,6 +437,9 @@ export const agenciesRelations = relations(agencies, ({ many }) => ({
 	teamMembers: many(teamMembers),
 	clients: many(clients),
 	contracts: many(clientContracts),
+	portalUsers: many(clientPortalUsers),
+	portalInvites: many(portalInvites),
+	clientTasks: many(clientTasks),
 	creditReports: many(creditReports),
 	tradelines: many(tradelines),
 	disputeItems: many(disputeItems),
@@ -314,6 +459,33 @@ export const clientsRelations = relations(clients, ({ one }) => ({
 export const clientContractsRelations = relations(clientContracts, ({ one }) => ({
 	client: one(clients, { fields: [clientContracts.clientId], references: [clients.id] }),
 	agency: one(agencies, { fields: [clientContracts.agencyId], references: [agencies.id] }),
+}));
+
+export const clientPortalUsersRelations = relations(clientPortalUsers, ({ one, many }) => ({
+	agency: one(agencies, { fields: [clientPortalUsers.agencyId], references: [agencies.id] }),
+	client: one(clients, { fields: [clientPortalUsers.clientId], references: [clients.id] }),
+	invites: many(portalInvites),
+	tasks: many(clientTasks),
+	documents: many(clientDocuments),
+}));
+
+export const portalInvitesRelations = relations(portalInvites, ({ one }) => ({
+	agency: one(agencies, { fields: [portalInvites.agencyId], references: [agencies.id] }),
+	client: one(clients, { fields: [portalInvites.clientId], references: [clients.id] }),
+	clientPortalUser: one(clientPortalUsers, {
+		fields: [portalInvites.clientPortalUserId],
+		references: [clientPortalUsers.id],
+	}),
+}));
+
+export const clientTasksRelations = relations(clientTasks, ({ one, many }) => ({
+	agency: one(agencies, { fields: [clientTasks.agencyId], references: [agencies.id] }),
+	client: one(clients, { fields: [clientTasks.clientId], references: [clients.id] }),
+	clientPortalUser: one(clientPortalUsers, {
+		fields: [clientTasks.clientPortalUserId],
+		references: [clientPortalUsers.id],
+	}),
+	documents: many(clientDocuments),
 }));
 
 export const creditReportsRelations = relations(creditReports, ({ one, many }) => ({
@@ -368,5 +540,13 @@ export const clientDocumentsRelations = relations(clientDocuments, ({ one }) => 
 	creditReport: one(creditReports, {
 		fields: [clientDocuments.creditReportId],
 		references: [creditReports.id],
+	}),
+	clientTask: one(clientTasks, {
+		fields: [clientDocuments.clientTaskId],
+		references: [clientTasks.id],
+	}),
+	clientPortalUser: one(clientPortalUsers, {
+		fields: [clientDocuments.clientPortalUserId],
+		references: [clientPortalUsers.id],
 	}),
 }));
