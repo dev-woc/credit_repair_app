@@ -1,14 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { GoogleButton } from "@/components/auth/google-button";
 import { LoginForm } from "@/components/auth/login-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+
+export const metadata: Metadata = { title: "Sign in" };
 
 export default function LoginPage() {
 	return (
 		<Card>
 			<CardHeader className="text-center">
-				<CardTitle className="text-2xl">Welcome back</CardTitle>
+				<h1 data-slot="card-title" className="text-2xl leading-none font-semibold">Welcome back</h1>
 				<CardDescription>Sign in to your account</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">

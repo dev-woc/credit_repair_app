@@ -105,11 +105,11 @@ export function SlugInput({ value, onChange, error: externalError }: SlugInputPr
 
 	return (
 		<div className="space-y-2">
-			<Label htmlFor="slug">Username</Label>
+			<Label htmlFor="slug">Agency URL slug</Label>
 			<div className="relative">
 				<Input
 					id="slug"
-					placeholder="your-username"
+					placeholder="your-agency"
 					value={value}
 					onChange={(e) => onChange(e.target.value.toLowerCase())}
 					autoComplete="off"

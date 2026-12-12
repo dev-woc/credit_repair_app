@@ -1,15 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { GoogleButton } from "@/components/auth/google-button";
 import { SignupForm } from "@/components/auth/signup-form";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+
+export const metadata: Metadata = { title: "Create account" };
 
 export default function SignupPage() {
 	return (
 		<Card>
 			<CardHeader className="text-center">
-				<CardTitle className="text-2xl">Create your account</CardTitle>
-				<CardDescription>Get your personal page</CardDescription>
+				<h1 data-slot="card-title" className="text-2xl leading-none font-semibold">Create your account</h1>
+				<CardDescription>Set up your credit repair agency workspace</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<GoogleButton />
