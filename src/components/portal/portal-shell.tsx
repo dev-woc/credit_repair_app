@@ -15,12 +15,13 @@ interface PortalShellProps {
 }
 
 const sections = [
-	{ href: "overview", label: "Overview", icon: Activity },
-	{ href: "tasks", label: "Tasks", icon: CalendarClock },
-	{ href: "documents", label: "Documents", icon: FileText },
+	{ key: "overview", href: "", label: "Overview", icon: Activity },
+	{ key: "tasks", href: "tasks", label: "Tasks", icon: CalendarClock },
+	{ key: "documents", href: "documents", label: "Documents", icon: FileText },
 ] as const;
 
 export function PortalShell({ snapshot, activeSection, children }: PortalShellProps) {
+	const base = `/portal/${encodeURIComponent(snapshot.accessCode)}`;
 	return (
 		<div className="space-y-6">
 			<Card className="overflow-hidden border-border/60 bg-background/85 shadow-xl backdrop-blur">
@@ -42,6 +43,7 @@ export function PortalShell({ snapshot, activeSection, children }: PortalShellPr
 									<Badge variant={snapshot.caseStatusTone}>{snapshot.caseStatusLabel}</Badge>
 									<Badge variant="outline">Access {getMaskedAccessCode(snapshot.accessCode)}</Badge>
 									<Badge variant="secondary">{snapshot.agencyName}</Badge>
+									{snapshot.isDemo && <Badge variant="outline">Demo data</Badge>}
 								</div>
 							</div>
 							<div className="grid gap-3 sm:grid-cols-3 lg:min-w-[360px]">
@@ -67,17 +69,18 @@ export function PortalShell({ snapshot, activeSection, children }: PortalShellPr
 						<div className="flex flex-wrap gap-2">
 							{sections.map((section) => {
 								const Icon = section.icon;
-								const isActive = activeSection === section.href;
+								const isActive = activeSection === section.key;
 								return (
 									<Button
-										key={section.href}
+										key={section.key}
 										asChild
 										size="sm"
 										variant={isActive ? "default" : "outline"}
 										className={cn("rounded-full", isActive && "shadow-sm")}
 									>
 										<Link
-											href={`/portal/${encodeURIComponent(snapshot.accessCode)}/${section.href}`}
+											href={section.href ? `${base}/${section.href}` : base}
+											aria-current={isActive ? "page" : undefined}
 										>
 											<Icon className="h-4 w-4" />
 											{section.label}

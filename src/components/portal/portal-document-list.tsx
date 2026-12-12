@@ -45,13 +45,15 @@ export function PortalDocumentList({ documents }: PortalDocumentListProps) {
 										</Badge>
 									</div>
 									<p className="text-sm text-muted-foreground">
-										{document.type} · {document.sizeLabel} · {document.source}
+										{document.type} · {document.sizeLabel}
 									</p>
 									<p className="text-xs text-muted-foreground">
 										Uploaded {formatPortalDate(document.uploadedAt)}
 									</p>
 								</div>
-								<Badge variant="outline">Review ready</Badge>
+								<p className="text-sm text-muted-foreground sm:text-right">
+									{document.source === "agency" ? "From your agency" : "Uploaded by you"}
+								</p>
 							</div>
 						</CardContent>
 					</Card>
