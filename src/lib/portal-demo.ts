@@ -40,93 +40,105 @@ export interface PortalSnapshot {
 	caseStatusTone: "default" | "secondary" | "outline";
 	progress: number;
 	nextAction: string;
+	isDemo: boolean;
+	targetDate: string;
 	tasks: PortalTask[];
 	documents: PortalDocument[];
 	activity: PortalActivity[];
 }
 
-const TASKS: PortalTask[] = [
-	{
-		id: "task-1",
-		title: "Upload proof of address",
-		details:
-			"Recent utility bill or bank statement is needed before the next dispute round goes out.",
-		status: "open",
-		dueDate: "2026-04-02T00:00:00.000Z",
-		documentType: "Proof of address",
-		priority: "high",
-	},
-	{
-		id: "task-2",
-		title: "Review the draft dispute letter",
-		details: "Confirm the account details and supporting facts before the letter is finalized.",
-		status: "submitted",
-		submittedAt: "2026-03-28T00:00:00.000Z",
-		priority: "medium",
-	},
-	{
-		id: "task-3",
-		title: "Provide updated ID photo",
-		details: "A clearer image is needed for identity verification in the portal.",
-		status: "approved",
-		submittedAt: "2026-03-25T00:00:00.000Z",
-		priority: "low",
-	},
-];
+export const DEMO_ACCESS_CODE = "demo-portal";
 
-const DOCUMENTS: PortalDocument[] = [
-	{
-		id: "doc-1",
-		title: "Driver license",
-		type: "Identity document",
-		status: "approved",
-		uploadedAt: "2026-03-24T00:00:00.000Z",
-		sizeLabel: "1.2 MB",
-		source: "client",
-	},
-	{
-		id: "doc-2",
-		title: "Electric bill",
-		type: "Proof of address",
-		status: "needs_review",
-		uploadedAt: "2026-03-29T00:00:00.000Z",
-		sizeLabel: "842 KB",
-		source: "client",
-	},
-	{
-		id: "doc-3",
-		title: "Client summary memo",
-		type: "Agency note",
-		status: "uploaded",
-		uploadedAt: "2026-03-30T00:00:00.000Z",
-		sizeLabel: "64 KB",
-		source: "agency",
-	},
-];
+const DAY_MS = 86_400_000;
 
-const ACTIVITY: PortalActivity[] = [
-	{
-		id: "activity-1",
-		title: "Review queued",
-		description: "Your proof of address is waiting for agency review.",
-		timestamp: "2026-03-30T14:00:00.000Z",
-		tone: "neutral",
-	},
-	{
-		id: "activity-2",
-		title: "Draft prepared",
-		description: "A first-round dispute draft was prepared from your current case notes.",
-		timestamp: "2026-03-29T10:30:00.000Z",
-		tone: "positive",
-	},
-	{
-		id: "activity-3",
-		title: "Action needed",
-		description: "Upload an updated address document to keep the next filing on schedule.",
-		timestamp: "2026-03-28T09:10:00.000Z",
-		tone: "alert",
-	},
-];
+function buildDemoData(now: number) {
+	const daysFrom = (n: number) => new Date(now + n * DAY_MS).toISOString();
+
+	const tasks: PortalTask[] = [
+		{
+			id: "task-1",
+			title: "Upload proof of address",
+			details:
+				"Recent utility bill or bank statement is needed before the next dispute round goes out.",
+			status: "open",
+			dueDate: daysFrom(5),
+			documentType: "Proof of address",
+			priority: "high",
+		},
+		{
+			id: "task-2",
+			title: "Review the draft dispute letter",
+			details: "Confirm the account details and supporting facts before the letter is finalized.",
+			status: "submitted",
+			submittedAt: daysFrom(-2),
+			priority: "medium",
+		},
+		{
+			id: "task-3",
+			title: "Provide updated ID photo",
+			details: "A clearer image is needed for identity verification in the portal.",
+			status: "approved",
+			submittedAt: daysFrom(-6),
+			priority: "low",
+		},
+	];
+
+	const documents: PortalDocument[] = [
+		{
+			id: "doc-1",
+			title: "Driver license",
+			type: "Identity document",
+			status: "approved",
+			uploadedAt: daysFrom(-7),
+			sizeLabel: "1.2 MB",
+			source: "client",
+		},
+		{
+			id: "doc-2",
+			title: "Electric bill",
+			type: "Proof of address",
+			status: "needs_review",
+			uploadedAt: daysFrom(-2),
+			sizeLabel: "842 KB",
+			source: "client",
+		},
+		{
+			id: "doc-3",
+			title: "Client summary memo",
+			type: "Agency note",
+			status: "uploaded",
+			uploadedAt: daysFrom(-1),
+			sizeLabel: "64 KB",
+			source: "agency",
+		},
+	];
+
+	const activity: PortalActivity[] = [
+		{
+			id: "activity-1",
+			title: "Review queued",
+			description: "Your proof of address is waiting for agency review.",
+			timestamp: daysFrom(-1),
+			tone: "neutral",
+		},
+		{
+			id: "activity-2",
+			title: "Draft prepared",
+			description: "A first-round dispute draft was prepared from your current case notes.",
+			timestamp: daysFrom(-2),
+			tone: "positive",
+		},
+		{
+			id: "activity-3",
+			title: "Action needed",
+			description: "Upload an updated address document to keep the next filing on schedule.",
+			timestamp: daysFrom(-3),
+			tone: "alert",
+		},
+	];
+
+	return { tasks, documents, activity, targetDate: daysFrom(5) };
+}
 
 function maskAccessCode(accessCode: string) {
 	const trimmed = accessCode.trim();
@@ -142,19 +154,31 @@ export function formatPortalDate(value: string) {
 	});
 }
 
-export function getPortalSnapshot(accessCode: string): PortalSnapshot {
+export function getPortalSnapshot(
+	accessCode: string,
+	now: number = Date.now(),
+): PortalSnapshot | null {
+	if (accessCode.trim().toLowerCase() !== DEMO_ACCESS_CODE) return null;
+
+	const { tasks, documents, activity, targetDate } = buildDemoData(now);
 	return {
 		accessCode,
-		clientName: "Client Portal",
+		clientName: "Demo client case",
 		agencyName: "Credit Fix Pro",
 		caseStatusLabel: "Awaiting documents",
 		caseStatusTone: "secondary",
 		progress: 64,
 		nextAction: "Upload the requested address document so the next dispute can be finalized.",
-		tasks: TASKS,
-		documents: DOCUMENTS,
-		activity: ACTIVITY,
+		isDemo: true,
+		targetDate,
+		tasks,
+		documents,
+		activity,
 	};
+}
+
+export function isTaskOverdue(task: PortalTask, now: number = Date.now()): boolean {
+	return task.status === "open" && !!task.dueDate && Date.parse(task.dueDate) < now;
 }
 
 export function getMaskedAccessCode(accessCode: string) {

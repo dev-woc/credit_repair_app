@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { PortalTaskList } from "@/components/portal/portal-task-list";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,7 @@ export default async function PortalTasksPage({
 }) {
 	const { accessCode } = await params;
 	const snapshot = getPortalSnapshot(accessCode);
+	if (!snapshot) notFound();
 
 	return (
 		<PortalShell snapshot={snapshot} activeSection="tasks">
@@ -27,7 +29,8 @@ export default async function PortalTasksPage({
 							Submitted tasks: {snapshot.tasks.filter((task) => task.status === "submitted").length}
 						</p>
 						<p>
-							This page can later bind directly to the portal task API without changing the layout.
+							Complete open requests to keep your next dispute round on schedule. Your agency
+							reviews submitted items, usually within a few business days.
 						</p>
 					</CardContent>
 				</Card>
