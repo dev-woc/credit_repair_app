@@ -67,8 +67,8 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
 		<div className="mx-auto max-w-6xl space-y-6 p-6">
 			<div className="flex items-center gap-4">
 				<Button variant="ghost" size="icon" asChild>
-					<Link href="/clients">
-						<ArrowLeft className="h-4 w-4" />
+					<Link href="/clients" aria-label="Back to clients">
+						<ArrowLeft className="h-4 w-4" aria-hidden="true" />
 					</Link>
 				</Button>
 				<div className="flex-1">
