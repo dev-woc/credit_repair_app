@@ -7,6 +7,8 @@ const signInSchema = z.object({
 	password: z.string().min(1, "Password is required"),
 });
 
+const GENERIC_SIGN_IN_ERROR = "Something went wrong signing in. Please try again.";
+
 export async function POST(request: Request) {
 	try {
 		const body = await request.json().catch(() => null);
@@ -25,18 +27,17 @@ export async function POST(request: Request) {
 		});
 
 		if (error) {
-			return NextResponse.json(
-				{ error: error.message || "Invalid email or password" },
-				{ status: error.status || 401 },
-			);
+			console.error("Session login rejected by auth", error);
+			const status = typeof error.status === "number" ? error.status : undefined;
+			if (status && status >= 400 && status < 500) {
+				return NextResponse.json({ error: "Invalid email or password" }, { status });
+			}
+			return NextResponse.json({ error: GENERIC_SIGN_IN_ERROR }, { status: 500 });
 		}
 
 		return NextResponse.json({ ok: true });
 	} catch (error) {
 		console.error("Session login failed", error);
-		return NextResponse.json(
-			{ error: error instanceof Error ? error.message : "Unexpected error while signing in" },
-			{ status: 500 },
-		);
+		return NextResponse.json({ error: GENERIC_SIGN_IN_ERROR }, { status: 500 });
 	}
 }
