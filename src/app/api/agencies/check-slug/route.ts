@@ -15,7 +15,10 @@ export async function GET(request: NextRequest) {
 			slug: request.nextUrl.searchParams.get("slug") ?? "",
 		});
 		if (!parsed.success) {
-			return NextResponse.json({ available: false, error: "Slug is required" }, { status: 400 });
+			return NextResponse.json(
+				{ available: false, error: "Username is required" },
+				{ status: 400 },
+			);
 		}
 
 		const validSlug = slugSchema.safeParse(parsed.data.slug);
@@ -41,7 +44,7 @@ export async function GET(request: NextRequest) {
 		return NextResponse.json(
 			{
 				available: false,
-				error: error instanceof Error ? error.message : "Slug check is temporarily unavailable",
+				error: "Username check is temporarily unavailable",
 			},
 			{ status: 500 },
 		);
