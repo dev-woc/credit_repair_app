@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -22,10 +23,11 @@ const statusLabel: Record<ContractStatus, string> = {
 interface ContractPreviewProps {
 	clientId: string;
 	contract: ClientContract;
-	onSigned: (updated: ClientContract) => void;
+	onSigned?: (updated: ClientContract) => void;
 }
 
 export function ContractPreview({ clientId, contract, onSigned }: ContractPreviewProps) {
+	const router = useRouter();
 	const [isSigning, setIsSigning] = useState(false);
 	const [current, setCurrent] = useState(contract);
 
@@ -42,7 +44,8 @@ export function ContractPreview({ clientId, contract, onSigned }: ContractPrevie
 			}
 			const { contract: updated } = await res.json();
 			setCurrent(updated);
-			onSigned(updated);
+			onSigned?.(updated);
+			router.refresh();
 			toast.success("Contract signed successfully");
 		} catch {
 			toast.error("Something went wrong");

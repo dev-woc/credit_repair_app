@@ -105,9 +105,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
 					</CardContent>
 				</Card>
 
-				{client.contract && (
-					<ContractPreview clientId={client.id} contract={client.contract} onSigned={() => {}} />
-				)}
+				{client.contract && <ContractPreview clientId={client.id} contract={client.contract} />}
 			</div>
 
 			<ClientDisputeWorkspace
