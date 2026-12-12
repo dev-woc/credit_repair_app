@@ -5,58 +5,84 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { slugSchema } from "@/lib/validations";
+import { signupSchema } from "@/lib/validations";
 import { SlugInput } from "./slug-input";
 
-interface FormErrors {
-	name?: string;
-	email?: string;
-	password?: string;
-	slug?: string;
-	general?: string;
+type Field = "name" | "email" | "password" | "slug";
+
+interface FormValues {
+	name: string;
+	email: string;
+	password: string;
+	slug: string;
+}
+
+type FormErrors = Partial<Record<Field | "general", string>>;
+
+const FIELDS: readonly Field[] = ["name", "email", "password", "slug"];
+
+function validateAll(values: FormValues): FormErrors {
+	const result = signupSchema.safeParse(values);
+	if (result.success) return {};
+	const errors: FormErrors = {};
+	for (const issue of result.error.issues) {
+		const key = issue.path[0];
+		if (typeof key === "string" && (FIELDS as readonly string[]).includes(key)) {
+			const field = key as Field;
+			if (!errors[field]) errors[field] = issue.message;
+		}
+	}
+	return errors;
 }
 
 export function SignupForm() {
 	const router = useRouter();
-	const [name, setName] = useState("");
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
-	const [slug, setSlug] = useState("");
+	const [values, setValues] = useState<FormValues>({
+		name: "",
+		email: "",
+		password: "",
+		slug: "",
+	});
 	const [errors, setErrors] = useState<FormErrors>({});
+	const [submitted, setSubmitted] = useState(false);
 	const [loading, setLoading] = useState(false);
 
-	const validate = (): boolean => {
-		const newErrors: FormErrors = {};
-
-		if (!name.trim()) newErrors.name = "Name is required";
-		if (!email.trim()) newErrors.email = "Email is required";
-		if (password.length < 8) newErrors.password = "Password must be at least 8 characters";
-
-		const slugResult = slugSchema.safeParse(slug);
-		if (!slugResult.success) {
-			newErrors.slug = slugResult.error.issues[0]?.message ?? "Invalid username";
-		}
-
-		setErrors(newErrors);
-		return Object.keys(newErrors).length === 0;
+	const updateField = (field: Field, value: string) => {
+		const nextValues = { ...values, [field]: value };
+		setValues(nextValues);
+		setErrors((prev) => {
+			const next: FormErrors = { ...prev };
+			delete next[field];
+			delete next.general;
+			// After the first submit attempt, show the field's live message as the user types.
+			// The username field runs its own live validation inside SlugInput.
+			if (submitted && field !== "slug") {
+				const message = validateAll(nextValues)[field];
+				if (message) next[field] = message;
+			}
+			return next;
+		});
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!validate()) return;
+		setSubmitted(true);
+
+		const validationErrors = validateAll(values);
+		setErrors(validationErrors);
+		if (Object.keys(validationErrors).length > 0) return;
 
 		setLoading(true);
-		setErrors({});
 
 		try {
 			const response = await fetch("/api/session/sign-up", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
-					email,
-					password,
-					name,
-					slug,
+					email: values.email,
+					password: values.password,
+					name: values.name,
+					slug: values.slug,
 				}),
 			});
 
@@ -74,18 +100,28 @@ export function SignupForm() {
 		}
 	};
 
+	const a11y = (field: Field) =>
+		errors[field]
+			? { "aria-invalid": true as const, "aria-describedby": `${field}-error` }
+			: { "aria-invalid": undefined, "aria-describedby": undefined };
+
 	return (
-		<form onSubmit={handleSubmit} className="space-y-4">
+		<form onSubmit={handleSubmit} className="space-y-4" noValidate>
 			<div className="space-y-2">
 				<Label htmlFor="name">Agency Name</Label>
 				<Input
 					id="name"
 					placeholder="Your agency name"
-					value={name}
-					onChange={(e) => setName(e.target.value)}
-					aria-label="Agency Name"
+					autoComplete="organization"
+					value={values.name}
+					onChange={(e) => updateField("name", e.target.value)}
+					{...a11y("name")}
 				/>
-				{errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+				{errors.name && (
+					<p id="name-error" role="alert" className="text-sm text-destructive">
+						{errors.name}
+					</p>
+				)}
 			</div>
 
 			<div className="space-y-2">
@@ -93,12 +129,18 @@ export function SignupForm() {
 				<Input
 					id="email"
 					type="email"
+					inputMode="email"
+					autoComplete="email"
 					placeholder="you@example.com"
-					value={email}
-					onChange={(e) => setEmail(e.target.value)}
-					aria-label="Email"
+					value={values.email}
+					onChange={(e) => updateField("email", e.target.value)}
+					{...a11y("email")}
 				/>
-				{errors.email && <p className="text-sm text-destructive">{errors.email}</p>}
+				{errors.email && (
+					<p id="email-error" role="alert" className="text-sm text-destructive">
+						{errors.email}
+					</p>
+				)}
 			</div>
 
 			<div className="space-y-2">
@@ -106,17 +148,30 @@ export function SignupForm() {
 				<Input
 					id="password"
 					type="password"
+					autoComplete="new-password"
 					placeholder="At least 8 characters"
-					value={password}
-					onChange={(e) => setPassword(e.target.value)}
-					aria-label="Password"
+					value={values.password}
+					onChange={(e) => updateField("password", e.target.value)}
+					{...a11y("password")}
 				/>
-				{errors.password && <p className="text-sm text-destructive">{errors.password}</p>}
+				{errors.password && (
+					<p id="password-error" role="alert" className="text-sm text-destructive">
+						{errors.password}
+					</p>
+				)}
 			</div>
 
-			<SlugInput value={slug} onChange={setSlug} error={errors.slug} />
+			<SlugInput
+				value={values.slug}
+				onChange={(value) => updateField("slug", value)}
+				error={errors.slug}
+			/>
 
-			{errors.general && <p className="text-sm text-destructive text-center">{errors.general}</p>}
+			{errors.general && (
+				<p id="form-error" role="alert" className="text-sm text-destructive text-center">
+					{errors.general}
+				</p>
+			)}
 
 			<Button type="submit" className="w-full" disabled={loading}>
 				{loading ? "Creating Account..." : "Create Account"}

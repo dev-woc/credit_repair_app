@@ -72,15 +72,26 @@ export type DocumentReviewStatus = (typeof DOCUMENT_REVIEW_STATUSES)[number];
 
 export const agencySlugSchema = z
 	.string()
-	.min(3, "Slug must be at least 3 characters")
-	.max(40, "Slug must be at most 40 characters")
+	.min(3, "Username must be at least 3 characters")
+	.max(40, "Username must be at most 40 characters")
 	.regex(
 		/^[a-z0-9][a-z0-9-]*[a-z0-9]$/,
-		"Slug must be lowercase alphanumeric with hyphens, cannot start or end with a hyphen",
+		"Username can only use lowercase letters, numbers and hyphens, and can't start or end with a hyphen",
 	)
-	.refine((val) => !RESERVED_SLUGS.includes(val), "This slug is reserved");
+	.refine((val) => !RESERVED_SLUGS.includes(val), "This username is reserved");
 
 export const slugSchema = agencySlugSchema;
+
+export const signupSchema = z.object({
+	name: z
+		.string()
+		.trim()
+		.min(1, "Agency name is required")
+		.max(100, "Agency name must be at most 100 characters"),
+	email: z.string().trim().min(1, "Email is required").email("Please enter a valid email"),
+	password: z.string().min(8, "Password must be at least 8 characters"),
+	slug: agencySlugSchema,
+});
 
 export const agencySchema = z.object({
 	name: z
