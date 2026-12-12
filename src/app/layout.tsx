@@ -15,8 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "Credit Repair",
-	description: "Create your personal page",
+	title: { default: "ScoreOS", template: "%s · ScoreOS" },
+	description:
+		"ScoreOS is the operating system for credit repair agencies — client intake, CROA-compliant contracts, dispute tracking, and a client portal in one place.",
 };
 
 export default function RootLayout({

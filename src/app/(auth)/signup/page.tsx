@@ -11,7 +11,9 @@ export default function SignupPage() {
 	return (
 		<Card>
 			<CardHeader className="text-center">
-				<h1 data-slot="card-title" className="text-2xl leading-none font-semibold">Create your account</h1>
+				<h1 data-slot="card-title" className="text-2xl leading-none font-semibold">
+					Create your account
+				</h1>
 				<CardDescription>Set up your credit repair agency workspace</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">

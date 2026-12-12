@@ -1,8 +1,11 @@
 import { ArrowRight, FileText, ShieldCheck, Upload } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PortalAccessForm } from "@/components/portal/portal-access-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+export const metadata: Metadata = { title: "Client portal" };
 
 const highlights = [
 	{

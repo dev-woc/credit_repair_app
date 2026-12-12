@@ -11,7 +11,9 @@ export default function LoginPage() {
 	return (
 		<Card>
 			<CardHeader className="text-center">
-				<h1 data-slot="card-title" className="text-2xl leading-none font-semibold">Welcome back</h1>
+				<h1 data-slot="card-title" className="text-2xl leading-none font-semibold">
+					Welcome back
+				</h1>
 				<CardDescription>Sign in to your account</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-4">
