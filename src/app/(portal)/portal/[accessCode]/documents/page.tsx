@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { PortalDocumentList } from "@/components/portal/portal-document-list";
 import { PortalShell } from "@/components/portal/portal-shell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,7 @@ export default async function PortalDocumentsPage({
 }) {
 	const { accessCode } = await params;
 	const snapshot = getPortalSnapshot(accessCode);
+	if (!snapshot) notFound();
 
 	return (
 		<PortalShell snapshot={snapshot} activeSection="documents">
@@ -18,7 +20,7 @@ export default async function PortalDocumentsPage({
 					<CardHeader>
 						<CardTitle className="text-base">Document inbox</CardTitle>
 						<CardDescription>
-							Upload requests, receipts, and supporting records live here once connected.
+							Requests, receipts, and supporting records for your case.
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-4 text-sm text-muted-foreground">
@@ -27,8 +29,8 @@ export default async function PortalDocumentsPage({
 							Agency files: {snapshot.documents.filter((doc) => doc.source === "agency").length}
 						</p>
 						<p>
-							This layout is intentionally simple so it can later bind to secure file upload
-							handling.
+							Files you upload and documents shared by your agency appear here. Online uploads open
+							soon; your agency will contact you with instructions.
 						</p>
 					</CardContent>
 				</Card>
