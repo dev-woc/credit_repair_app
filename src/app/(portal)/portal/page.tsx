@@ -28,9 +28,9 @@ export default function PortalLandingPage() {
 			<section className="space-y-6">
 				<div className="space-y-4">
 					<p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">Member access</p>
-					<h2 className="max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl">
+					<h1 className="max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl">
 						Upload documents, track progress, and keep your case moving.
-					</h2>
+					</h1>
 					<p className="max-w-2xl text-lg text-muted-foreground">
 						The portal gives clients a simple place to see open requests, review documents, and stay
 						synced with the agency without extra back-and-forth.

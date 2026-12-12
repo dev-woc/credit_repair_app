@@ -3,7 +3,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { PortalTask } from "@/lib/portal-demo";
-import { formatPortalDate } from "@/lib/portal-demo";
+import { formatPortalDate, isTaskOverdue } from "@/lib/portal-demo";
+import { cn } from "@/lib/utils";
 
 interface PortalTaskListProps {
 	tasks: PortalTask[];
@@ -37,7 +38,7 @@ const taskIcons: Record<PortalTask["status"], React.ComponentType<{ className?: 
 	expired: Clock3,
 };
 
-export function PortalTaskList({ tasks, compact = false }: PortalTaskListProps) {
+export function PortalTaskList({ tasks }: PortalTaskListProps) {
 	return (
 		<div className="grid gap-4">
 			{tasks.length === 0 ? (
@@ -55,6 +56,7 @@ export function PortalTaskList({ tasks, compact = false }: PortalTaskListProps) 
 			) : (
 				tasks.map((task) => {
 					const Icon = taskIcons[task.status];
+					const overdue = isTaskOverdue(task);
 					return (
 						<Card key={task.id} className="shadow-none">
 							<CardContent className="p-4">
@@ -73,21 +75,29 @@ export function PortalTaskList({ tasks, compact = false }: PortalTaskListProps) 
 											<Badge variant={taskStatusVariant[task.status]}>
 												{taskStatusLabel[task.status]}
 											</Badge>
+											{overdue && <Badge variant="destructive">Overdue</Badge>}
 											<span>Priority {task.priority}</span>
-											{task.dueDate && <span>Due {formatPortalDate(task.dueDate)}</span>}
+											{task.dueDate && (
+												<span className={cn(overdue && "font-medium text-destructive")}>
+													Due {formatPortalDate(task.dueDate)}
+												</span>
+											)}
 											{task.documentType && <span>Document: {task.documentType}</span>}
 										</div>
 										{task.reviewerNote && (
 											<p className="text-xs text-muted-foreground">Note: {task.reviewerNote}</p>
 										)}
 									</div>
-									<Button
-										variant={compact ? "ghost" : "outline"}
-										size="sm"
-										className="sm:self-start"
-									>
-										{task.status === "open" ? "Upload file" : "View task"}
-									</Button>
+									{task.status === "open" && (
+										<div className="flex flex-col gap-1 sm:max-w-[220px] sm:items-end sm:self-start sm:text-right">
+											<Button variant="outline" size="sm" disabled>
+												Upload file
+											</Button>
+											<p className="text-xs text-muted-foreground">
+												Uploads open soon — your agency will contact you with upload instructions.
+											</p>
+										</div>
+									)}
 								</div>
 							</CardContent>
 						</Card>
