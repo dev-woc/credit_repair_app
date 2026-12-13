@@ -7,7 +7,7 @@ import { agencies, teamMembers } from "@/lib/db/schema";
 import { agencySchema } from "@/lib/validations";
 
 const signUpSchema = agencySchema.extend({
-	email: z.string().email("Please enter a valid email"),
+	email: z.string().trim().email("Please enter a valid email"),
 	password: z.string().min(8, "Password must be at least 8 characters"),
 });
 

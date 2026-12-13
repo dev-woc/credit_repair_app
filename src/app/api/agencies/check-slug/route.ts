@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
 			return NextResponse.json(
 				{
 					available: false,
-					error: validSlug.error.issues[0]?.message ?? "Invalid slug",
+					error: validSlug.error.issues[0]?.message ?? "Invalid username",
 				},
 				{ status: 400 },
 			);

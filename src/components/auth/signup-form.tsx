@@ -79,9 +79,9 @@ export function SignupForm() {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
-					email: values.email,
+					email: values.email.trim(),
 					password: values.password,
-					name: values.name,
+					name: values.name.trim(),
 					slug: values.slug,
 				}),
 			});
