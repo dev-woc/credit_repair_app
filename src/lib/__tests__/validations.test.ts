@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agencySchema, agencySlugSchema, clientIntakeSchema } from "../validations";
+import { agencySchema, agencySlugSchema, clientIntakeSchema, signupSchema } from "../validations";
 
 describe("agencySlugSchema", () => {
 	it("accepts valid slugs", () => {
@@ -118,5 +118,44 @@ describe("clientIntakeSchema", () => {
 			goals: ["invalid_goal"],
 		});
 		expect(result.success).toBe(false);
+	});
+});
+
+describe("signupSchema", () => {
+	const valid = {
+		name: "Credit Fix Pro",
+		email: "owner@example.com",
+		password: "supersecret",
+		slug: "credit-fix-pro",
+	};
+
+	function firstIssue(input: Record<string, unknown>, field: string) {
+		const result = signupSchema.safeParse(input);
+		if (result.success) return undefined;
+		return result.error.issues.find((issue) => issue.path[0] === field)?.message;
+	}
+
+	it("accepts a valid signup", () => {
+		expect(signupSchema.safeParse(valid).success).toBe(true);
+	});
+
+	it("rejects an invalid email format", () => {
+		expect(firstIssue({ ...valid, email: "foo" }, "email")).toBe("Please enter a valid email");
+	});
+
+	it("reports a missing email as required, not as invalid", () => {
+		expect(firstIssue({ ...valid, email: "" }, "email")).toBe("Email is required");
+		expect(firstIssue({ ...valid, email: "   " }, "email")).toBe("Email is required");
+	});
+
+	it("requires an agency name", () => {
+		expect(firstIssue({ ...valid, name: "  " }, "name")).toBe("Agency name is required");
+	});
+
+	it("uses Username wording for slug errors", () => {
+		expect(firstIssue({ ...valid, slug: "ab" }, "slug")).toBe(
+			"Username must be at least 3 characters",
+		);
+		expect(firstIssue({ ...valid, slug: "admin" }, "slug")).toBe("This username is reserved");
 	});
 });

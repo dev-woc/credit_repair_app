@@ -7,9 +7,11 @@ import { agencies, teamMembers } from "@/lib/db/schema";
 import { agencySchema } from "@/lib/validations";
 
 const signUpSchema = agencySchema.extend({
-	email: z.string().email("Please enter a valid email"),
+	email: z.string().trim().email("Please enter a valid email"),
 	password: z.string().min(8, "Password must be at least 8 characters"),
 });
+
+const GENERIC_SIGN_UP_ERROR = "Something went wrong creating your account. Please try again.";
 
 export async function POST(request: Request) {
 	try {
@@ -27,7 +29,7 @@ export async function POST(request: Request) {
 			where: eq(agencies.slug, result.data.slug),
 		});
 		if (slugTaken) {
-			return NextResponse.json({ error: "Slug is already taken" }, { status: 409 });
+			return NextResponse.json({ error: "That username is already taken" }, { status: 409 });
 		}
 
 		const auth = getAuth();
@@ -38,10 +40,21 @@ export async function POST(request: Request) {
 		});
 
 		if (signUpError) {
-			return NextResponse.json(
-				{ error: signUpError.message || "Failed to create account" },
-				{ status: signUpError.status || 400 },
-			);
+			console.error("Session signup rejected by auth", signUpError);
+			const status = typeof signUpError.status === "number" ? signUpError.status : undefined;
+			if (status && status >= 400 && status < 500) {
+				const message = typeof signUpError.message === "string" ? signUpError.message : "";
+				const userExists = status === 422 || /already exists|user.*exist/i.test(message);
+				return NextResponse.json(
+					{
+						error: userExists
+							? "An account with this email already exists"
+							: "Failed to create account",
+					},
+					{ status },
+				);
+			}
+			return NextResponse.json({ error: GENERIC_SIGN_UP_ERROR }, { status: 500 });
 		}
 
 		const userId =
@@ -87,11 +100,6 @@ export async function POST(request: Request) {
 		return NextResponse.json({ agency }, { status: 201 });
 	} catch (error) {
 		console.error("Session signup failed", error);
-		return NextResponse.json(
-			{
-				error: error instanceof Error ? error.message : "Unexpected error while creating account",
-			},
-			{ status: 500 },
-		);
+		return NextResponse.json({ error: GENERIC_SIGN_UP_ERROR }, { status: 500 });
 	}
 }
