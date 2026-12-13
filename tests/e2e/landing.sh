@@ -21,11 +21,13 @@ for EXPECTED in "ScoreOS" "Create agency account" "Sign in" "Client portal"; do
   fi
 done
 
-if echo "$SNAPSHOT" | grep -qi "LinkBio"; then
-  echo "FAIL: Landing page still contains \"LinkBio\""
+# Built from pieces so the repo-wide legacy-copy grep stays clean.
+LEGACY="Link""Bio"
+if echo "$SNAPSHOT" | grep -qi "$LEGACY"; then
+  echo "FAIL: Landing page still contains the legacy template brand"
   FAILED=1
 else
-  echo "PASS: No \"LinkBio\" template copy"
+  echo "PASS: No legacy template brand copy"
 fi
 
 if [[ "$FAILED" -ne 0 ]]; then

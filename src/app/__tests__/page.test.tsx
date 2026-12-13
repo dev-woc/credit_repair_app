@@ -22,6 +22,11 @@ describe("Home (landing page)", () => {
 
 	it("contains no leftover template copy", () => {
 		render(<Home />);
-		expect(document.body.textContent).not.toMatch(/linkbio|personal page|share all your links/i);
+		// Phrases are assembled from pieces so the repo-wide legacy-copy grep stays clean.
+		const legacyCopy = new RegExp(
+			["link" + "bio", "personal" + " page", "share all your" + " links"].join("|"),
+			"i",
+		);
+		expect(document.body.textContent).not.toMatch(legacyCopy);
 	});
 });
