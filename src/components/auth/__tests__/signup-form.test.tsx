@@ -57,38 +57,44 @@ describe("SignupForm", () => {
 		expectFieldError("Agency Name", "Agency name is required");
 		expectFieldError("Email", "Email is required");
 		expectFieldError("Password", "Password must be at least 8 characters");
-		expectFieldError("Username", "Username must be at least 3 characters");
+		expectFieldError("Agency URL slug", "Agency URL slug must be at least 3 characters");
 		expect(signUpCalls()).toHaveLength(0);
 	});
 
-	it("clears the stale username error once a valid, available username is typed", async () => {
+	it("clears the stale slug error once a valid, available slug is typed", async () => {
 		render(<SignupForm />);
 		submit();
-		expect(screen.getByText("Username must be at least 3 characters")).toBeInTheDocument();
+		expect(screen.getByText("Agency URL slug must be at least 3 characters")).toBeInTheDocument();
 
-		type("Username", "qa-test-slug-zz");
-		expect(screen.queryByText("Username must be at least 3 characters")).not.toBeInTheDocument();
+		type("Agency URL slug", "qa-test-slug-zz");
+		expect(
+			screen.queryByText("Agency URL slug must be at least 3 characters"),
+		).not.toBeInTheDocument();
 
 		await waitFor(() =>
 			expect(fetchMock).toHaveBeenCalledWith("/api/agencies/check-slug?slug=qa-test-slug-zz"),
 		);
-		await waitFor(() => expect(screen.getByLabelText("Username is available")).toBeInTheDocument());
+		await waitFor(() =>
+			expect(screen.getByLabelText("Agency URL slug is available")).toBeInTheDocument(),
+		);
 
 		expect(document.getElementById("slug-error")).toBeNull();
 		expect(screen.queryAllByRole("alert").some((el) => el.id === "slug-error")).toBe(false);
-		expectNoFieldError("Username");
+		expectNoFieldError("Agency URL slug");
 	});
 
-	it("shows the real reason for an invalid username typed after submit", () => {
+	it("shows the real reason for an invalid slug typed after submit", () => {
 		render(<SignupForm />);
 		submit();
 
-		type("Username", "ab!");
+		type("Agency URL slug", "ab!");
 		expectFieldError(
-			"Username",
-			"Username can only use lowercase letters, numbers and hyphens, and can't start or end with a hyphen",
+			"Agency URL slug",
+			"Agency URL slug can only use lowercase letters, numbers and hyphens, and can't start or end with a hyphen",
 		);
-		expect(screen.queryByText("Username must be at least 3 characters")).not.toBeInTheDocument();
+		expect(
+			screen.queryByText("Agency URL slug must be at least 3 characters"),
+		).not.toBeInTheDocument();
 	});
 
 	it("removes name and email errors as soon as they are fixed", () => {
@@ -122,11 +128,13 @@ describe("SignupForm", () => {
 			json: async () => ({ available: false, error: "connect ECONNREFUSED 127.0.0.1:5432" }),
 		});
 		render(<SignupForm />);
-		type("Username", "qa-test-slug-zz");
+		type("Agency URL slug", "qa-test-slug-zz");
 
-		await waitFor(() => expectFieldError("Username", "Couldn't check availability right now"));
+		await waitFor(() =>
+			expectFieldError("Agency URL slug", "Couldn't check availability right now"),
+		);
 		expect(screen.queryByText(/ECONNREFUSED/)).not.toBeInTheDocument();
-		expect(screen.queryByLabelText("Username is available")).not.toBeInTheDocument();
+		expect(screen.queryByLabelText("Agency URL slug is available")).not.toBeInTheDocument();
 	});
 
 	it("submits valid data to sign-up and redirects to the dashboard", async () => {
@@ -134,7 +142,7 @@ describe("SignupForm", () => {
 		type("Agency Name", "Credit Fix Pro");
 		type("Email", "owner@example.com");
 		type("Password", "supersecret");
-		type("Username", "credit-fix-pro");
+		type("Agency URL slug", "credit-fix-pro");
 		submit();
 
 		await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));

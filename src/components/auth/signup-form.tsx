@@ -55,7 +55,7 @@ export function SignupForm() {
 			delete next[field];
 			delete next.general;
 			// After the first submit attempt, show the field's live message as the user types.
-			// The username field runs its own live validation inside SlugInput.
+			// The slug field runs its own live validation inside SlugInput.
 			if (submitted && field !== "slug") {
 				const message = validateAll(nextValues)[field];
 				if (message) next[field] = message;

@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
 		});
 		if (!parsed.success) {
 			return NextResponse.json(
-				{ available: false, error: "Username is required" },
+				{ available: false, error: "Agency URL slug is required" },
 				{ status: 400 },
 			);
 		}
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
 			return NextResponse.json(
 				{
 					available: false,
-					error: validSlug.error.issues[0]?.message ?? "Invalid username",
+					error: validSlug.error.issues[0]?.message ?? "Invalid agency URL slug",
 				},
 				{ status: 400 },
 			);
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
 		return NextResponse.json(
 			{
 				available: false,
-				error: "Username check is temporarily unavailable",
+				error: "Agency URL slug check is temporarily unavailable",
 			},
 			{ status: 500 },
 		);
