@@ -20,13 +20,13 @@ interface AvailabilityResult {
 }
 
 const CHECK_FAILED_MESSAGE = "Couldn't check availability right now";
-const TAKEN_MESSAGE = "This username is already taken";
+const TAKEN_MESSAGE = "This agency URL slug is already taken";
 
 function getValidationError(value: string): string | null {
 	if (!value) return null;
 	const result = slugSchema.safeParse(value);
 	if (result.success) return null;
-	return result.error.issues[0]?.message ?? "Invalid username";
+	return result.error.issues[0]?.message ?? "Invalid agency URL slug";
 }
 
 export function SlugInput({ value, onChange, error: externalError }: SlugInputProps) {
@@ -105,11 +105,11 @@ export function SlugInput({ value, onChange, error: externalError }: SlugInputPr
 
 	return (
 		<div className="space-y-2">
-			<Label htmlFor="slug">Username</Label>
+			<Label htmlFor="slug">Agency URL slug</Label>
 			<div className="relative">
 				<Input
 					id="slug"
-					placeholder="your-username"
+					placeholder="your-agency"
 					value={value}
 					onChange={(e) => onChange(e.target.value.toLowerCase())}
 					autoComplete="off"
@@ -126,7 +126,10 @@ export function SlugInput({ value, onChange, error: externalError }: SlugInputPr
 						/>
 					)}
 					{showAvailable && (
-						<CheckCircle2 className="h-4 w-4 text-green-500" aria-label="Username is available" />
+						<CheckCircle2
+							className="h-4 w-4 text-green-500"
+							aria-label="Agency URL slug is available"
+						/>
 					)}
 					{showTaken && <XCircle className="h-4 w-4 text-destructive" aria-hidden="true" />}
 				</div>

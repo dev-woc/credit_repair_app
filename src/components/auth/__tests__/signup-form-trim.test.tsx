@@ -35,7 +35,7 @@ describe("SignupForm trimming", () => {
 		type("Agency Name", "  Acme Credit  ");
 		type("Email", "  owner@example.com  ");
 		type("Password", "supersecret123");
-		type("Username", "qa-test-slug-zz");
+		type("Agency URL slug", "qa-test-slug-zz");
 
 		fireEvent.click(screen.getByRole("button", { name: /create account/i }));
 

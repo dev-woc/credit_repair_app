@@ -19,15 +19,15 @@ agent-browser find label "Password" fill "$TEST_USER_PASSWORD"
 agent-browser find role button click --name "Sign In"
 
 # Wait for redirect
-agent-browser wait --url "**/editor"
+agent-browser wait --url "**/dashboard"
 agent-browser wait --load networkidle
 
 # Verify
 URL=$(agent-browser get url)
-if [[ "$URL" == *"/editor"* ]]; then
-  echo "PASS: Logged in and redirected to editor"
+if [[ "$URL" == *"/dashboard"* ]]; then
+  echo "PASS: Logged in and redirected to dashboard"
 else
-  echo "FAIL: Expected /editor, got $URL"
+  echo "FAIL: Expected /dashboard, got $URL"
   exit 1
 fi
 

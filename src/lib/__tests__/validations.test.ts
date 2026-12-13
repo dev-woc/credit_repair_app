@@ -152,10 +152,12 @@ describe("signupSchema", () => {
 		expect(firstIssue({ ...valid, name: "  " }, "name")).toBe("Agency name is required");
 	});
 
-	it("uses Username wording for slug errors", () => {
+	it("uses Agency URL slug wording for slug errors", () => {
 		expect(firstIssue({ ...valid, slug: "ab" }, "slug")).toBe(
-			"Username must be at least 3 characters",
+			"Agency URL slug must be at least 3 characters",
 		);
-		expect(firstIssue({ ...valid, slug: "admin" }, "slug")).toBe("This username is reserved");
+		expect(firstIssue({ ...valid, slug: "admin" }, "slug")).toBe(
+			"This agency URL slug is reserved",
+		);
 	});
 });

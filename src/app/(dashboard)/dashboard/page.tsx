@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { GraduationCap, UserCheck, Users } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClientStatusBadge } from "@/components/clients/client-status-badge";
@@ -12,6 +13,8 @@ import { getAuth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { agencies, clients, disputeItems } from "@/lib/db/schema";
 import type { ClientStatus } from "@/types";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
 	const { data } = await getAuth().getSession();
