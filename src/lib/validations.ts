@@ -102,9 +102,9 @@ export const agencySchema = z.object({
 });
 
 export const clientIntakeSchema = z.object({
-	firstName: z.string().min(1, "First name is required").max(50, "First name too long"),
-	lastName: z.string().min(1, "Last name is required").max(50, "Last name too long"),
-	email: z.string().email("Must be a valid email"),
+	firstName: z.string().trim().min(1, "First name is required").max(50, "First name too long"),
+	lastName: z.string().trim().min(1, "Last name is required").max(50, "Last name too long"),
+	email: z.string().trim().min(1, "Email is required").email("Must be a valid email"),
 	phone: z.string().max(20).optional().or(z.literal("")),
 	goals: z
 		.array(z.enum(["mortgage", "auto_loan", "credit_card", "general"]))

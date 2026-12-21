@@ -34,7 +34,7 @@ export default async function ClientsPage() {
 
 	return (
 		<div className="p-6 space-y-6 max-w-6xl mx-auto">
-			<div className="flex items-center justify-between">
+			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
 					<h1 className="text-2xl font-bold">Clients</h1>
 					<p className="text-muted-foreground text-sm">{clientList.length} total</p>
@@ -55,7 +55,7 @@ export default async function ClientsPage() {
 					</Button>
 				</div>
 			) : (
-				<div className="border rounded-md">
+				<div className="border rounded-md overflow-x-auto">
 					<Table>
 						<TableHeader>
 							<TableRow>
@@ -73,14 +73,16 @@ export default async function ClientsPage() {
 									<TableCell className="font-medium">
 										{client.firstName} {client.lastName}
 									</TableCell>
-									<TableCell className="text-muted-foreground">{client.email}</TableCell>
+									<TableCell className="text-muted-foreground whitespace-nowrap">
+										{client.email}
+									</TableCell>
 									<TableCell>
 										<ClientStatusBadge status={client.status as ClientStatus} />
 									</TableCell>
 									<TableCell className="text-muted-foreground text-sm capitalize">
 										{client.contract?.status.replace("_", " ") ?? "\u2014"}
 									</TableCell>
-									<TableCell className="text-muted-foreground text-sm">
+									<TableCell className="text-muted-foreground text-sm whitespace-nowrap">
 										{new Date(client.createdAt).toLocaleDateString()}
 									</TableCell>
 									<TableCell>
