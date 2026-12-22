@@ -139,11 +139,6 @@ export function SlugInput({ value, onChange, error: externalError }: SlugInputPr
 					{displayError}
 				</p>
 			)}
-			{value && (
-				<p className="text-sm text-muted-foreground">
-					Your page: {typeof window !== "undefined" ? window.location.origin : ""}/{value}
-				</p>
-			)}
 		</div>
 	);
 }
