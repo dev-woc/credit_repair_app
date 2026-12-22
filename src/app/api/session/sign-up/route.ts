@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 			where: eq(agencies.slug, result.data.slug),
 		});
 		if (slugTaken) {
-			return NextResponse.json({ error: "That username is already taken" }, { status: 409 });
+			return NextResponse.json({ error: "That agency URL slug is already taken" }, { status: 409 });
 		}
 
 		const auth = getAuth();

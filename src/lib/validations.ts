@@ -72,13 +72,13 @@ export type DocumentReviewStatus = (typeof DOCUMENT_REVIEW_STATUSES)[number];
 
 export const agencySlugSchema = z
 	.string()
-	.min(3, "Username must be at least 3 characters")
-	.max(40, "Username must be at most 40 characters")
+	.min(3, "Agency URL slug must be at least 3 characters")
+	.max(40, "Agency URL slug must be at most 40 characters")
 	.regex(
 		/^[a-z0-9][a-z0-9-]*[a-z0-9]$/,
-		"Username can only use lowercase letters, numbers and hyphens, and can't start or end with a hyphen",
+		"Agency URL slug can only use lowercase letters, numbers and hyphens, and can't start or end with a hyphen",
 	)
-	.refine((val) => !RESERVED_SLUGS.includes(val), "This username is reserved");
+	.refine((val) => !RESERVED_SLUGS.includes(val), "This agency URL slug is reserved");
 
 export const slugSchema = agencySlugSchema;
 

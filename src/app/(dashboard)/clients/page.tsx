@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { Plus } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClientStatusBadge } from "@/components/clients/client-status-badge";
@@ -16,6 +17,8 @@ import { getAuth } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { agencies, clients } from "@/lib/db/schema";
 import type { ClientStatus } from "@/types";
+
+export const metadata: Metadata = { title: "Clients" };
 
 export default async function ClientsPage() {
 	const { data } = await getAuth().getSession();

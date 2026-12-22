@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 		where: eq(agencies.slug, result.data.slug),
 	});
 	if (slugTaken) {
-		return NextResponse.json({ error: "This username is already taken" }, { status: 409 });
+		return NextResponse.json({ error: "This agency URL slug is already taken" }, { status: 409 });
 	}
 
 	const [agency] = await db
